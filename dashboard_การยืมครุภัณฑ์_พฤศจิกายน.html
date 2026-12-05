@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard การยืมครุภัณฑ์ — พฤศจิกายน 2569</title>
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--line:#dedad0;--ink:#1c2a2e;--ink-soft:#4d5d61;--ink-faint:#8a9598;--off:#c9c6ba}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Thai",Tahoma,sans-serif;font-size:14px}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 28px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+h1{margin:0 0 4px;font-size:21px}
+header p{margin:0;color:var(--ink-soft);font-size:13px}
+.meta{text-align:right;font-size:12.5px;color:var(--ink-soft);line-height:1.6}
+.meta b{color:var(--ink)}
+.chipbar{min-height:30px;margin-bottom:12px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-faint)}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:14px;padding:4px 6px 4px 12px}
+.chip button{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:12px;line-height:20px;padding:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+h2{margin:0 0 2px;font-size:15.5px}
+.sub{margin:0 0 12px;font-size:12.5px;color:var(--ink-faint)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--ink-faint);font-weight:600;border-bottom:1px solid var(--line);padding:6px 4px}
+td{padding:8px 4px;border-bottom:1px solid #eeebe3}
+tbody tr{cursor:pointer;transition:opacity .15s}
+tbody tr:hover{background:#faf9f5}
+tbody tr.sel{background:#eef5f2}
+.num{text-align:right;font-weight:700;width:52px}
+.bar{height:9px;background:#eeebe3;border-radius:5px;overflow:hidden}
+.bar span{display:block;height:100%;background:#0f6e56;border-radius:5px;transition:width .2s}
+.pct{font-size:11.5px;color:var(--ink-faint);width:40px;text-align:right}
+.dim{opacity:.35}
+.chart-box{position:relative;height:230px;margin-bottom:12px}
+.chart-box.tall{height:280px}
+.legend{display:flex;flex-direction:column;gap:6px}
+.lg{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;padding:2px 4px;border-radius:4px;transition:opacity .15s}
+.lg:hover{background:#faf9f5}
+.lg.sel{background:#eef5f2;font-weight:600}
+.sw{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.lg .l{flex:1}
+.lg .v{color:var(--ink-soft);font-weight:700}
+.hl{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;font-size:12.5px;color:var(--ink-soft)}
+.hl span{display:flex;align-items:center;gap:6px}
+.note{margin-top:14px;font-size:11.5px;color:var(--ink-faint);line-height:1.6}
+footer{margin-top:20px;font-size:11.5px;color:var(--ink-faint);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Dashboard การยืมครุภัณฑ์</h1>
+    <p>โรงพยาบาลสมเด็จพระยุพราชสว่างแดนดิน — เดือนพฤศจิกายน 2569</p>
+  </div>
+  <div class="meta" id="meta"></div>
+</header>
+<div class="chipbar" id="chipbar"></div>
+<div class="grid">
+  <div class="card">
+    <h2>1. หน่วยงานและจำนวนที่ขอยืม</h2>
+    <p class="sub">จำนวนรายการยืม แยกตามหน่วยงานที่ขอยืม · คลิกแถวเพื่อกรอง</p>
+    <table><thead><tr><th>หน่วยงาน</th><th class="num">จำนวน</th><th style="width:38%">สัดส่วน</th><th></th></tr></thead><tbody id="deptBody"></tbody></table>
+  </div>
+  <div class="card">
+    <h2>2. เครื่องมือที่ยืม</h2>
+    <p class="sub">สัดส่วนตามประเภทเครื่องมือ · คลิกกราฟหรือรายการเพื่อกรอง</p>
+    <div class="chart-box"><canvas id="equipChart" role="img" aria-label="กราฟวงกลมสัดส่วนประเภทเครื่องมือที่ยืม"></canvas></div>
+    <div class="legend" id="equipLegend"></div>
+  </div>
+  <div class="card">
+    <h2>3. เหตุผลที่ยืม (ภาพรวม)</h2>
+    <p class="sub">สัดส่วนเหตุผลที่ยืม · คลิกกราฟหรือรายการเพื่อกรอง</p>
+    <div class="chart-box"><canvas id="reasonChart" role="img" aria-label="กราฟวงกลมสัดส่วนเหตุผลที่ยืม"></canvas></div>
+    <div class="legend" id="reasonLegend"></div>
+  </div>
+  <div class="card">
+    <h2>4. เหตุผลที่ยืม แยกรายเครื่องมือ</h2>
+    <p class="sub">คลิกส่วนของแท่งเพื่อกรองตามเครื่องมือ + เหตุผล</p>
+    <div class="hl" id="stackLegend"></div>
+    <div class="chart-box tall"><canvas id="stackChart" role="img" aria-label="กราฟแท่งซ้อนเหตุผลการยืมแยกตามประเภทเครื่องมือ"></canvas></div>
+  </div>
+</div>
+<p class="note">หมายเหตุ: นับ 1 รายการต่อเครื่อง 1 เครื่อง (คำขอที่ให้ยืมหลายเครื่องนับแยกแถว) · รวมคำขอที่ยังไม่ได้ให้ยืม (เครื่องตรวจคลื่นไฟฟ้าหัวใจ 1 รายการ) · ไม่รวมคำขอ 2 รายการที่ระบบไม่ระบุเครื่องมือ · เครื่องช่วยหายใจนับตามที่ระบบบันทึก ซึ่งมีเครื่องเดียวกันถูกบันทึกยืมซ้อนกันหลายรหัส</p>
+<footer>ข้อมูลจากรายงานการยืมคืนครุภัณฑ์ ระบบ RMC+ (1–30 พ.ย. 2569) และแบบบันทึกเหตุผลการยืม · จัดทำเพื่อฝังใน Google Sites</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+var DATA = [{"d": "กุมารเวชกรรม", "e": "เครื่องควบคุมการให้สารน้ำ", "r": "ไม่เพียงพอ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องช่วยหายใจ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "กุมารเวชกรรม", "e": "เครื่องให้ออกซิเจน (HFNC)", "r": "ไม่เพียงพอ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องให้ออกซิเจน (HFNC)", "r": "ไม่เพียงพอ", "p": 0}, {"d": "กลุ่มการพยาบาล", "e": "เครื่องวัดความดันโลหิตอัตโนมัติ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "กลุ่มการพยาบาล", "e": "เครื่องวัดความดันโลหิตอัตโนมัติ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "กลุ่มการพยาบาล", "e": "เครื่องวัดความดันโลหิตอัตโนมัติ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "กลุ่มการพยาบาล", "e": "เครื่องวัดความดันโลหิตอัตโนมัติ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "กลุ่มการพยาบาล", "e": "เครื่องวัดความดันโลหิตอัตโนมัติ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "กลุ่มการพยาบาล", "e": "เครื่องวัดความดันโลหิตอัตโนมัติ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "สูติ-นรีเวช", "e": "เครื่องตรวจคลื่นไฟฟ้าหัวใจ", "r": "ชำรุด", "p": 1}, {"d": "อายุรกรรมชาย", "e": "เครื่องควบคุมการให้สารน้ำ", "r": "ไม่เพียงพอ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องควบคุมการให้สารน้ำ", "r": "ไม่เพียงพอ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องควบคุมการให้สารน้ำ", "r": "ไม่เพียงพอ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องควบคุมการให้สารน้ำ", "r": "ไม่เพียงพอ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องควบคุมการให้สารน้ำ", "r": "ไม่เพียงพอ", "p": 0}, {"d": "กุมารเวชกรรม", "e": "เครื่องให้ออกซิเจน (HFNC)", "r": "ไม่เพียงพอ", "p": 0}, {"d": "อายุรกรรมหญิง", "e": "เครื่องให้ออกซิเจน (HFNC)", "r": "ไม่เพียงพอ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องควบคุมการให้สารน้ำ", "r": "ไม่เพียงพอ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องควบคุมการให้สารน้ำ", "r": "ไม่เพียงพอ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องควบคุมการให้สารน้ำ", "r": "ไม่เพียงพอ", "p": 0}, {"d": "กุมารเวชกรรม", "e": "เครื่องควบคุมการให้สารน้ำ", "r": "ไม่เพียงพอ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องช่วยหายใจ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องช่วยหายใจ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องช่วยหายใจ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องช่วยหายใจ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องช่วยหายใจ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องช่วยหายใจ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องช่วยหายใจ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องช่วยหายใจ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องช่วยหายใจ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องช่วยหายใจ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "อายุรกรรมหญิง", "e": "เครื่องช่วยหายใจ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "อายุรกรรมหญิง", "e": "เครื่องช่วยหายใจ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "อายุรกรรมชาย", "e": "เครื่องช่วยหายใจ", "r": "ไม่มีเครื่องมือ", "p": 0}, {"d": "กุมารเวชกรรม", "e": "เครื่องควบคุมการให้สารน้ำ", "r": "ไม่เพียงพอ", "p": 0}, {"d": "ไตเทียม (HD)", "e": "เครื่องควบคุมการให้สารน้ำ", "r": "ไม่เพียงพอ", "p": 0}, {"d": "ไตเทียม (HD)", "e": "เครื่องควบคุมการให้สารน้ำ", "r": "ไม่เพียงพอ", "p": 0}];
+var UPDATED = "5 ธ.ค. 2569";
+var EQUIP_COLOR = {
+  "เครื่องควบคุมการให้สารน้ำ":"#0f6e56",
+  "เครื่องช่วยหายใจ":"#d85a30",
+  "เครื่องส่องรักษาทารกตัวเหลือง":"#378add",
+  "เครื่องให้ออกซิเจน (HFNC)":"#ba7517",
+  "เครื่องวัดความดันโลหิตอัตโนมัติ":"#6a5fb0",
+  "เครื่องตรวจคลื่นไฟฟ้าหัวใจ":"#b0436e"
+};
+var REASON_COLOR = {"ไม่เพียงพอ":"#0f6e56","ไม่มีเครื่องมือ":"#d85a30","ชำรุด":"#6a5fb0"};
+var OFF = "#c9c6ba";
+
+function countBy(rows, k){ var c={}; rows.forEach(function(r){ c[r[k]]=(c[r[k]]||0)+1; }); return c; }
+function orderOf(k){ var c=countBy(DATA,k); return Object.keys(c).sort(function(a,b){ return c[b]-c[a] || a.localeCompare(b,'th'); }); }
+var DEPTS=orderOf('d'), EQUIPS=orderOf('e'), REASONS=orderOf('r');
+var TOTAL=DATA.length, PENDING=DATA.filter(function(r){return r.p;}).length;
+function fade(hex){ return hex + "59"; }
+function colorE(e){ return EQUIP_COLOR[e] || "#4d5d61"; }
+function colorR(r){ return REASON_COLOR[r] || "#4d5d61"; }
+
+var F = null; // {type:'d'|'e'|'r'|'er', d, e, r, label}
+function match(row){
+  if(!F) return true;
+  if(F.type==='d') return row.d===F.d;
+  if(F.type==='e') return row.e===F.e;
+  if(F.type==='r') return row.r===F.r;
+  return row.e===F.e && row.r===F.r;
+}
+function setFilter(nf){
+  if(F && nf && F.type===nf.type && F.d===nf.d && F.e===nf.e && F.r===nf.r) F=null; else F=nf;
+  render();
+}
+
+// ---------- Section 1 table ----------
+var deptBody=document.getElementById('deptBody');
+DEPTS.forEach(function(d){
+  var tr=document.createElement('tr'); tr.dataset.d=d;
+  tr.innerHTML='<td>'+d+'</td><td class="num"></td><td><div class="bar"><span></span></div></td><td class="pct"></td>';
+  tr.onclick=function(){ setFilter({type:'d',d:d,label:'หน่วยงาน: '+d}); };
+  deptBody.appendChild(tr);
+});
+
+// ---------- legends ----------
+function buildLegend(id, keys, colorFn, type){
+  var box=document.getElementById(id);
+  keys.forEach(function(k){
+    var el=document.createElement('div'); el.className='lg'; el.dataset.k=k;
+    el.innerHTML='<span class="sw" style="background:'+colorFn(k)+'"></span><span class="l">'+k+'</span><span class="v"></span>';
+    el.onclick=function(){ var o={type:type,label:(type==='e'?'เครื่องมือ: ':'เหตุผล: ')+k}; o[type]=k; setFilter(o); };
+    box.appendChild(el);
+  });
+}
+buildLegend('equipLegend', EQUIPS, colorE, 'e');
+buildLegend('reasonLegend', REASONS, colorR, 'r');
+document.getElementById('stackLegend').innerHTML = REASONS.map(function(r){
+  return '<span><span class="sw" style="background:'+colorR(r)+'"></span>'+r+'</span>'; }).join('');
+
+// ---------- charts ----------
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.color = "#4d5d61";
+function doughnut(id, keys, type){
+  return new Chart(document.getElementById(id), {
+    type:'doughnut',
+    data:{labels:keys, datasets:[{data:keys.map(function(){return 0;}), backgroundColor:[], borderColor:'#fff', borderWidth:2}]},
+    options:{responsive:true, maintainAspectRatio:false, cutout:'58%',
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:function(c){ var s=c.dataset.data.reduce(function(a,b){return a+b;},0); return ' '+c.label+': '+c.raw+' รายการ ('+(s?Math.round(c.raw/s*100):0)+'%)'; }}}},
+      onClick:function(evt, els){ if(!els.length) return; var k=keys[els[0].index]; var o={type:type,label:(type==='e'?'เครื่องมือ: ':'เหตุผล: ')+k}; o[type]=k; setFilter(o); },
+      onHover:function(e,els){ e.native.target.style.cursor = els.length?'pointer':'default'; }
+    }
+  });
+}
+var equipChart=doughnut('equipChart', EQUIPS, 'e');
+var reasonChart=doughnut('reasonChart', REASONS, 'r');
+var stackChart=new Chart(document.getElementById('stackChart'), {
+  type:'bar',
+  data:{labels:EQUIPS, datasets:REASONS.map(function(r){ return {label:r, data:EQUIPS.map(function(){return 0;}), backgroundColor:[], borderColor:'#fff', borderWidth:1, barThickness:24}; })},
+  options:{indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    scales:{x:{stacked:true, beginAtZero:true, ticks:{precision:0}, grid:{color:'#eeebe3'}}, y:{stacked:true, grid:{display:false}}},
+    plugins:{legend:{display:false}, tooltip:{callbacks:{label:function(c){ return ' '+c.dataset.label+': '+c.raw+' รายการ'; }}}},
+    onClick:function(evt){
+      var els=stackChart.getElementsAtEventForMode(evt,'nearest',{intersect:true},true);
+      if(!els.length) return;
+      var e=EQUIPS[els[0].index], r=REASONS[els[0].datasetIndex];
+      setFilter({type:'er', e:e, r:r, label:e+' · '+r});
+    },
+    onHover:function(e,els){ e.native.target.style.cursor = els.length?'pointer':'default'; }
+  }
+});
+
+// ---------- render ----------
+function render(){
+  var fr=DATA.filter(match);
+
+  // Section 1: own dimension -> full counts, dim others; otherwise filtered counts, dim zeros
+  var own1 = F && F.type==='d';
+  var c1 = countBy(own1?DATA:fr,'d'), base1 = own1?TOTAL:fr.length;
+  var max1 = Math.max.apply(null, DEPTS.map(function(d){return c1[d]||0;})) || 1;
+  Array.prototype.forEach.call(deptBody.children, function(tr){
+    var d=tr.dataset.d, n=c1[d]||0;
+    tr.children[1].textContent=n;
+    tr.querySelector('.bar span').style.width=(n/max1*100)+'%';
+    tr.children[3].textContent=base1?Math.round(n/base1*100)+'%':'0%';
+    var active = own1 ? d===F.d : n>0;
+    tr.classList.toggle('dim', !active);
+    tr.classList.toggle('sel', !!(own1 && d===F.d));
+  });
+
+  updDonut(equipChart, EQUIPS, 'e', 'equipLegend', colorE, fr);
+  updDonut(reasonChart, REASONS, 'r', 'reasonLegend', colorR, fr);
+
+  // Section 4
+  var ownS = F && F.type==='er';
+  var src = ownS ? DATA : fr;
+  stackChart.data.datasets.forEach(function(ds, ri){
+    var r=REASONS[ri];
+    ds.data = EQUIPS.map(function(e){ return src.filter(function(x){return x.e===e && x.r===r;}).length; });
+    ds.backgroundColor = EQUIPS.map(function(e){
+      var on = ownS ? (e===F.e && r===F.r) : true;
+      return on ? colorR(r) : fade(OFF);
+    });
+  });
+  stackChart.update();
+
+  // meta + chip
+  var meta=document.getElementById('meta');
+  if(F){
+    meta.innerHTML='แสดง <b>'+fr.length+'</b> จาก '+TOTAL+' รายการ<br>ตัวกรอง: '+F.label;
+    document.getElementById('chipbar').innerHTML='<span class="chip">'+F.label+' ('+fr.length+')<button title="ล้างตัวกรอง" aria-label="ล้างตัวกรอง">✕</button></span>';
+    document.querySelector('.chip button').onclick=function(){ F=null; render(); };
+  } else {
+    meta.innerHTML='รายการทั้งหมด <b>'+TOTAL+'</b> รายการ (ให้ยืมแล้ว '+(TOTAL-PENDING)+' · ขอค้าง '+PENDING+')<br>ปรับปรุงข้อมูล: '+UPDATED;
+    document.getElementById('chipbar').innerHTML='คลิกตาราง กราฟ หรือรายการ เพื่อกรองข้อมูลทุกส่วน';
+  }
+}
+function updDonut(chart, keys, k, legendId, colorFn, fr){
+  var own = F && F.type===k;
+  var c = countBy(own?DATA:fr, k);
+  chart.data.datasets[0].data = keys.map(function(x){return c[x]||0;});
+  chart.data.datasets[0].backgroundColor = keys.map(function(x){
+    return own ? (x===F[k] ? colorFn(x) : fade(OFF)) : colorFn(x);
+  });
+  chart.update();
+  Array.prototype.forEach.call(document.getElementById(legendId).children, function(el){
+    var x=el.dataset.k, n=c[x]||0;
+    el.querySelector('.v').textContent=n;
+    var active = own ? x===F[k] : n>0;
+    el.classList.toggle('dim', !active);
+    el.classList.toggle('sel', !!(own && x===F[k]));
+  });
+}
+render();
+</script>
+</body>
+</html>
